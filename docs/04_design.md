@@ -12,6 +12,7 @@ From the requirements and use cases defined earlier, we designed the CLI command
 
 ## Code Structure
 
+
 | Function | Job | Req |
 | :--- | :--- | :--- |
 | `encode()` | Embed hidden message or payload file into the carrier | R1 |
