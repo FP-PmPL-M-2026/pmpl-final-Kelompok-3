@@ -1,4 +1,4 @@
-import shlex, os
+import shlex
 import time
 from pathlib import Path
 from pathvalidate import is_valid_filepath
@@ -43,7 +43,7 @@ class App(Console):
                 msg = f"Not enough arguments for '{args}'."
             case "TOO_MANY_ARGS":
                 msg = f"Too many arguments for '{args}'."
-            case "INVALID_ARGS":
+            case "INVALID_COMMAND":
                 msg = f"Invalid command '{args}'."
             case "INVALID_CARRIER":
                 msg = "Invalid carrier path."
@@ -60,18 +60,18 @@ class App(Console):
             case "EMPTY_PAYLOAD":
                 msg = "Payload cannot be empty."
             case "EXCEEDED_SIZE":
-                msg = f"Payload size exceeds carrier's capacity ({args[0]} bytes > {args[1]} bytes)."
+                msg = f"Payload size exceeds maximum capacity ({args[0]} bytes > {args[1]} bytes)."
             case "NO_DATA":
                 msg = "No data can be extracted."
             case "EMPTY_KEY":
-                msg = "Decryption key cannot be empty."
+                msg = "Encryption key cannot be empty."
             case "INVALID_KEY":
-                msg = "Invalid decryption key format."
+                msg = "Invalid Encryption key."
 
         self.print(f"[bold red]ERROR: {msg}[/bold red]\n")
 
     def print_status(self, message: str):
-        self.print(f"[bold green]SUCCESS: {message}[/bold green]\n")
+        self.print(f"[bold green]SUCCESS: {message}[/bold green]")
 
     def match_inputs(self, inputs: list[str]):
         command = inputs[0].lower()
@@ -85,21 +85,18 @@ class App(Console):
             case "exit":
                 self.is_running = False
             case _:
-                self.print_error("INVALID_ARGS", command)
+                self.print_error("INVALID_COMMAND", command)
 
     def show_help(self):
-        with self.status("Loading data...") as status:
-            time.sleep(3)
-            status.update("Almost done...")
-            time.sleep(2)
-
         self.print(Panel.fit(
             "[bold]COMMAND LIST[/bold]\n"
             "Here are the list of commands used in [cyan bold]STAY-GOLD[/cyan bold]\n\n"
             "Encode file:\n"
             '[magenta]encode[/magenta] [yellow]<carrier_path>[/yellow] ([cyan]-m[/cyan] [yellow]"<message>"[/yellow] | [cyan]-f[/cyan] [yellow]<payload_path>[/yellow]) [yellow]<output_path>[/yellow]\n\n'
             "Decode file:\n"
-            "[magenta]decode[/magenta] [yellow]<carrier_path>[/yellow] [yellow]<output_path>[/yellow]"
+            "[magenta]decode[/magenta] [yellow]<carrier_path>[/yellow] [yellow]<output_path>[/yellow]\n\n"
+            "[italic]NOTE: When dealing with space-separated values, surround it in single/double quotes.[/italic]"
+
         ))
 
     def ask_overwrite(self, out_path: Path) -> bool:
@@ -113,66 +110,71 @@ class App(Console):
                 return True
             if yn == "N":
                 return False
-            self.print("[red bold]ERROR: Invalid input![/red bold]")
+            self.print_error("INVALID_INPUT")
 
     def handle_encode(self, inputs: list[str]):
-        if len(inputs) < 4:
+
+        # checks if length of args is the right amount
+        if len(inputs) < 5:
             self.print_error("NOT_ENOUGH_ARGS", "encode")
             return
         if len(inputs) > 5:
             self.print_error("TOO_MANY_ARGS", "encode")
             return
 
+
+        # checks if the carrier is a valid file
         if not is_valid_filepath(inputs[1], platform="auto"):
             self.print_error("INVALID_CARRIER")
             return
+        
         carrier_path = Path(inputs[1])
         if not carrier_path.is_file():
             self.print_error("NO_CARRIER")
             return
 
-        is_file = False
-        if len(inputs) == 4:
-            payload_data = inputs[2]
-            out_str = inputs[3]
-            if not payload_data:
-                self.print_error("EMPTY_PAYLOAD")
-                return
-        else:
-            flag = inputs[2]
-            payload_data = inputs[3]
-            out_str = inputs[4]
+        
+        # matches the payload flag and checks the payload
+        is_file:bool = True
+        match inputs[2]:
+            case "-m":
+                is_file = False
+                if not inputs[3]:
+                    self.print_error('EMPTY_PAYLOAD')
+                    return
 
-            if flag == "-m":
-                if not payload_data:
-                    self.print_error("EMPTY_PAYLOAD")
+            case "-f":
+                if not is_valid_filepath(inputs[3], platform="auto"):
+                    self.print_error('INVALID_PAYLOAD')
                     return
-            elif flag == "-f":
-                is_file = True
-                if not is_valid_filepath(payload_data, platform="auto"):
-                    self.print_error("INVALID_PAYLOAD")
+                payload = Path(inputs[3])
+                if not payload.is_file():
+                    self.print_error('NO_PAYLOAD')
                     return
-                payload_path = Path(payload_data)
-                if not payload_path.is_file():
-                    self.print_error("NO_PAYLOAD")
+                if payload.stat().st_size == 0:
+                    self.print_error('EMPTY_PAYLOAD')
                     return
-                if payload_path.stat().st_size == 0:
-                    self.print_error("EMPTY_PAYLOAD")
-                    return
-            else:
-                self.print_error("INVALID_FLAG")
+                
+            case _:
+                self.print_error('INVALID_FLAG')
                 return
 
-        if not is_valid_filepath(out_str, platform="auto"):
-            self.print_error("INVALID_OUTPUT")
+
+        # checks if output a valid path
+        if not is_valid_filepath(inputs[4], platform="auto"):
+            self.print_error('INVALID_OUTPUT')
             return
-        out_path = Path(out_str)
+
+        out_path = Path(inputs[4])
         if not out_path.parent.is_dir():
-            self.print_error("INVALID_OUTPUT")
+            self.print_error('INVALID_OUTPUT')
             return
 
+
+        # asks to overwrite output if already exists
         if not self.ask_overwrite(out_path):
             return
+
 
         start_time = time.perf_counter()
         try:
@@ -182,20 +184,21 @@ class App(Console):
                 def update_bar(done, total):
                     progress.update(task, completed=int((done / total) * 100))
 
-                payload_input = Path(payload_data) if is_file else payload_data
+                payload_input = Path(inputs[3]) if is_file else inputs[3]
                 secret_key = encode(carrier_path, payload_input, out_path, is_file, update_bar)
 
+
             elapsed = time.perf_counter() - start_time
-            self.print(Panel.fit(
-                f"[bold green]Data embedded into '{out_path}' in {elapsed:.3f}s.[/bold green]\n"
-                f"Save this key to decode later:\n[bold yellow]{secret_key}[/bold yellow]"
-            ))
-            self.print()
+            self.print_status(f"Embedded data into '{out_path}' in {elapsed:.3f}s.")
+            self.print(f"[cyan]Encryption key (SAVE THIS):[/cyan]\n{secret_key}\n")
+
         except OverflowError as err:
             sizes = str(err).split(":")
             self.print_error("EXCEEDED_SIZE", (sizes[0], sizes[1]))
 
     def handle_decode(self, inputs: list[str]):
+
+        # checks if length of args is the right amount
         if len(inputs) < 3:
             self.print_error("NOT_ENOUGH_ARGS", "decode")
             return
@@ -203,14 +206,19 @@ class App(Console):
             self.print_error("TOO_MANY_ARGS", "decode")
             return
 
+
+        # checks if the carrier is a valid file
         if not is_valid_filepath(inputs[1], platform="auto"):
             self.print_error("INVALID_CARRIER")
             return
+        
         carrier_path = Path(inputs[1])
         if not carrier_path.is_file():
             self.print_error("NO_CARRIER")
             return
 
+
+        # checks if the output is a valid path
         if not is_valid_filepath(inputs[2], platform="auto"):
             self.print_error("INVALID_OUTPUT")
             return
@@ -219,10 +227,14 @@ class App(Console):
             self.print_error("INVALID_OUTPUT")
             return
 
+
+        # asks to overwrite output if already exists
         if not self.ask_overwrite(out_path):
             return
 
-        key_str = self.input("[cyan]Enter decryption key: [/cyan]").strip()
+
+        # asks for encryption key
+        key_str = self.input("[cyan]Enter encryption key: [/cyan]").strip()
         if not key_str:
             self.print_error("EMPTY_KEY")
             return
@@ -238,7 +250,7 @@ class App(Console):
                 extracted_size = decode(carrier_path, out_path, key_str, update_bar)
 
             elapsed = time.perf_counter() - start_time
-            self.print_status(f"Extracted {extracted_size} bytes to '{out_path}' in {elapsed:.3f}s.")
+            self.print_status(f"Extracted data to '{out_path}' in {elapsed:.3f}s.")
         except ValueError as err:
             self.print_error(str(err))
 
