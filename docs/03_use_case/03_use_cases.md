@@ -45,8 +45,8 @@ From the requirements defined earlier, we identified the core use cases for the 
 **Wrong input/exceptions:** <br>
 | **Errors** | **Output** |
 |------------|------------|
-| Not enough arguments | *ERROR: Not enough arguments for 'encode'* |
-| Too many arguments | *ERROR: Too many arguments for 'encode'* |
+| Not enough arguments | *ERROR: Not enough arguments for 'decode'* |
+| Too many arguments | *ERROR: Too many arguments for 'decode'* |
 | Quotation marks not closed | *ERROR: Unclosed quotes on command.*|
 | Invalid carrier file path | *ERROR: Invalid carrier path* |
 | Invalid output path | *ERROR: Invalid output path*   |
