@@ -1,6 +1,6 @@
 # StayGold
 
-**StayGold** is a lightweight command-line steganography tool written in Python. It hides secret text messages or files (up to 1 GiB) inside existing carrier files without corrupting them. The hidden data is encrypted with **AES-256-CTR** and processed in chunks, so memory use stays low.
+**StayGold** is a lightweight command-line steganography tool written in Python. It hides secret text messages or files (up to 1 GB) inside existing carrier files without corrupting them. The hidden data is encrypted with **AES-256-CTR** and processed in chunks, so memory usage stays low.
 
 ## Members
 
@@ -15,11 +15,11 @@
 
 You need:
 
-* **Python 3.10 or newer**, because the code uses structural `match-case` statements
-* **Three libraries:**
+- Python 3.10 or newer
+- Requirements.txt:
 
   ```bash
-  pip install cryptography pathvalidate rich
+  pip install -r requirements.txt
   ```
 
 ### Running the application
@@ -32,30 +32,27 @@ python src/app.py
 
 ### Available commands
 
-* **Embed a text message:**
+* Embed a text message:
 
   ```shell
   encode <carrier_path> -m "<message>" <output_path>
   ```
 
-  You can leave out `-m`, since message mode is the default:
-  `encode <carrier_path> "<message>" <output_path>`
-
-* **Embed a file:**
+* Embed a file:
 
   ```shell
   encode <carrier_path> -f <payload_path> <output_path>
   ```
 
-* **Extract hidden data:**
+* Extract hidden data:
 
   ```shell
   decode <carrier_path> <output_path>
   ```
 
-  The shell asks for the AES decryption key that was generated during encoding.
+  The shell asks for the AES encryption key that was generated during encoding.
 
-* **Other commands:**
+* Other commands:
   * `help` shows the command reference.
   * `exit` quits the application.
 
