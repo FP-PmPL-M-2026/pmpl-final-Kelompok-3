@@ -4,9 +4,8 @@ Black-box testing was used to verify that the system meets all functional requir
 
 | ID | Req. | Input | Expected Result | Actual Result | Result |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **T1** | **R1, R6, R7** | `encode exists.jpg -m "hello" out.jpg` | Data embedded, AES decryption key displayed, and success message shown | Data embedded, AES decryption key displayed, and success message shown | <span style="color: green;">Success</span> |
-| **T2** | **R1, R3, R6, R7** | `encode exists.jpg -f secret.txt out.jpg` | File embedded without corrupting `out.jpg`, decryption key displayed | File embedded without corrupting `out.jpg`, decryption key displayed | <span style="color: green;">Success</span> |
-| **T3** | **R1, R6, R7** | `encode exists.jpg "hello" out.jpg` | Data embedded using default message mode (without `-m` flag) | Data embedded using default message mode | <span style="color: green;">Success</span> |
+| **T1** | **R1, R6, R7** | `encode exists.jpg -m "hello" out.jpg` | Data embedded, AES encryption key displayed, and success message shown | Data embedded, AES encryption key displayed, and success message shown | <span style="color: green;">Success</span> |
+| **T2** | **R1, R3, R6, R7** | `encode exists.jpg -f secret.txt out.jpg` | File embedded without corrupting `out.jpg`, encryption key displayed | File embedded without corrupting `out.jpg`, encryption key displayed | <span style="color: green;">Success</span> |
 | **T4** | **R2, R6, R7** | `decode out.jpg extracted.txt` *(valid key)* | File extracted and decrypted accurately matching `secret.txt` | File extracted and decrypted accurately matching `secret.txt` | <span style="color: green;">Success</span> |
 | **T5** | **R4, R5** | `encode exists.jpg -f data_100mb.txt out.jpg` | Execution finishes within 3s and memory usage stays below 256 MiB | Execution finishes under 3s and memory stays below 256 MiB | <span style="color: green;">Success</span> |
 | **T6** | **R1, R2** | `encode exists.jpg -m "unclosed` | `ERROR: Unclosed quotes on command.` | `ERROR: Unclosed quotes on command.` | <span style="color: red;">Fail</span> |
