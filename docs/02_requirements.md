@@ -10,3 +10,4 @@ Here is the list of requirements to be fulfilled by this application on its init
 | **R4** | The application should execute within a maximum time limit of 3 seconds. |
 | **R5** | The application should operate using a maximum of 256 MiB of memory. |
 | **R6** | The system should inform the user if the operation is successful. |
+| **R7** | The embedded data must be encrypted. |

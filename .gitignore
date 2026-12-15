@@ -2,3 +2,5 @@ __pycache__
 *.mp4
 *.jpg
 test_payload.txt
+out.txt
+out2.txt

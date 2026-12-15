@@ -63,6 +63,10 @@ class App(Console):
                 msg = f"Payload size exceeds carrier's capacity ({args[0]} bytes > {args[1]} bytes)."
             case "NO_DATA":
                 msg = "No data can be extracted."
+            case "EMPTY_KEY":
+                msg = "Decryption key cannot be empty."
+            case "INVALID_KEY":
+                msg = "Invalid decryption key format."
 
         self.print(f"[bold red]ERROR: {msg}[/bold red]\n")
 
@@ -86,10 +90,8 @@ class App(Console):
     def show_help(self):
         with self.status("Loading data...") as status:
             time.sleep(3)
-            # You can update the text dynamically
             status.update("Almost done...")
             time.sleep(2)
-
 
         self.print(Panel.fit(
             "[bold]COMMAND LIST[/bold]\n"
@@ -181,10 +183,14 @@ class App(Console):
                     progress.update(task, completed=int((done / total) * 100))
 
                 payload_input = Path(payload_data) if is_file else payload_data
-                encode(carrier_path, payload_input, out_path, is_file, update_bar)
+                secret_key = encode(carrier_path, payload_input, out_path, is_file, update_bar)
 
             elapsed = time.perf_counter() - start_time
-            self.print_status(f"Data embedded into '{out_path}' in {elapsed:.3f}s.")
+            self.print(Panel.fit(
+                f"[bold green]Data embedded into '{out_path}' in {elapsed:.3f}s.[/bold green]\n"
+                f"Save this key to decode later:\n[bold yellow]{secret_key}[/bold yellow]"
+            ))
+            self.print()
         except OverflowError as err:
             sizes = str(err).split(":")
             self.print_error("EXCEEDED_SIZE", (sizes[0], sizes[1]))
@@ -216,6 +222,11 @@ class App(Console):
         if not self.ask_overwrite(out_path):
             return
 
+        key_str = self.input("[cyan]Enter decryption key: [/cyan]").strip()
+        if not key_str:
+            self.print_error("EMPTY_KEY")
+            return
+
         start_time = time.perf_counter()
         try:
             with Progress(console=self, transient=True) as progress:
@@ -224,12 +235,12 @@ class App(Console):
                 def update_bar(done, total):
                     progress.update(task, completed=int((done / total) * 100))
 
-                extracted_size = decode(carrier_path, out_path, update_bar)
+                extracted_size = decode(carrier_path, out_path, key_str, update_bar)
 
             elapsed = time.perf_counter() - start_time
             self.print_status(f"Extracted {extracted_size} bytes to '{out_path}' in {elapsed:.3f}s.")
-        except ValueError:
-            self.print_error("NO_DATA")
+        except ValueError as err:
+            self.print_error(str(err))
 
 
 if __name__ == "__main__":
