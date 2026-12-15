@@ -19,15 +19,18 @@ From the requirements defined earlier, we identified the core use cases for the 
 **Wrong input/exceptions:** <br>
 | **Errors** | **Output** |
 |------------|------------|
-| Invalid carrier file path | *ERROR: Invalid carrier path* |
+| Not enough arguments | *ERROR: Not enough arguments for 'encode'* |
+| Too many arguments | *ERROR: Too many arguments for 'encode'* |
+| Quotation marks not closed | *ERROR: Unclosed quotes on command.*|
+| Invalid carrier path | *ERROR: Invalid carrier path* |
 | Invalid payload path | *ERROR: Invalid payload path* |
 | Invalid output path | *ERROR: Invalid output path*   |
 | Carrier file doesn't exist | *ERROR: Carrier does not exist* |
 | Payload file doesn't exist | *ERROR: Payload does not exist* |
+| Payload is empty | *ERROR: Payload cannot be empty.* |
+| Invalid flags entered | *ERROR: Invalid flags used* |
 | Output file already exists | *WARNING: Output file already exist <br>Overwrite? Y/N*|
-| Payload size exceeds carrier's capacity | *ERROR: Payload size exceeds carrier's capacity* |
-| Invalid flags | *ERROR: Invalid flags used* |
-| Did not specify `-f` or `-m` | Defaults to `-m` |
+| Payload size exceeds carrier's capacity | *ERROR: Payload size exceeds maximum capacity* |
 
 ## UC2: Decode Hidden Data From a File
 **Actors:** User <br>
@@ -42,8 +45,14 @@ From the requirements defined earlier, we identified the core use cases for the 
 **Wrong input/exceptions:** <br>
 | **Errors** | **Output** |
 |------------|------------|
+| Not enough arguments | *ERROR: Not enough arguments for 'encode'* |
+| Too many arguments | *ERROR: Too many arguments for 'encode'* |
+| Quotation marks not closed | *ERROR: Unclosed quotes on command.*|
 | Invalid carrier file path | *ERROR: Invalid carrier path* |
 | Invalid output path | *ERROR: Invalid output path*   |
+| Carrier file doesn't exist | *ERROR: Carrier does not exist* |
 | Output file already exists | *WARNING: Output file already exist <br>Overwrite? Y/N*|
-| No embedded data inside thee file | *ERROR: No data can be found* |
+| Empty encryption key | *ERROR: Encryption key cannot be empty.* |
+| Invalid encryption key | *ERROR: Invalid Encryption key.* |
+| No embedded data inside the file | *ERROR: No data can be found* |
 
