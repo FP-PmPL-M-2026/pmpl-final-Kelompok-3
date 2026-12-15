@@ -5,7 +5,7 @@ from pathlib import Path
 FOOTER_FORMAT = ">Q"  
 FOOTER_SIZE = 8
 CHUNK_SIZE = 65536  
-MAX_CAPACITY = 10 * 1024 * 1024  
+MAX_CAPACITY = 1024 * 1024 * 1024  
 
 
 def read_file_stream(file_path: Path):

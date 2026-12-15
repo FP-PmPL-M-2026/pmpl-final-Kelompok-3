@@ -1,4 +1,4 @@
-import shlex
+import shlex, os
 import time
 from pathlib import Path
 from pathvalidate import is_valid_filepath
@@ -35,6 +35,8 @@ class App(Console):
     def print_error(self, code: str, args=None):
         msg = ""
         match code:
+            case "INVALID_INPUT":
+                msg = "Invalid input!"
             case "UNCLOSED_QUOTE":
                 msg = "Unclosed quotes on command."
             case "NOT_ENOUGH_ARGS":
@@ -58,9 +60,9 @@ class App(Console):
             case "EMPTY_PAYLOAD":
                 msg = "Payload cannot be empty."
             case "EXCEEDED_SIZE":
-                msg = f"Payload size exceeds carrier's capacity ({args[0]} > {args[1]})."
+                msg = f"Payload size exceeds carrier's capacity ({args[0]} bytes > {args[1]} bytes)."
             case "NO_DATA":
-                msg = "No data can be found."
+                msg = "No data can be extracted."
 
         self.print(f"[bold red]ERROR: {msg}[/bold red]\n")
 
@@ -82,6 +84,13 @@ class App(Console):
                 self.print_error("INVALID_ARGS", command)
 
     def show_help(self):
+        with self.status("Loading data...") as status:
+            time.sleep(3)
+            # You can update the text dynamically
+            status.update("Almost done...")
+            time.sleep(2)
+
+
         self.print(Panel.fit(
             "[bold]COMMAND LIST[/bold]\n"
             "Here are the list of commands used in [cyan bold]STAY-GOLD[/cyan bold]\n\n"
@@ -167,7 +176,7 @@ class App(Console):
         try:
             with Progress(console=self, transient=True) as progress:
                 task = progress.add_task("[cyan]Encoding...", total=100)
-
+                
                 def update_bar(done, total):
                     progress.update(task, completed=int((done / total) * 100))
 
@@ -223,5 +232,6 @@ class App(Console):
             self.print_error("NO_DATA")
 
 
-consolas = App()
-consolas.run()
+if __name__ == "__main__":
+    app = App()
+    app.run()
